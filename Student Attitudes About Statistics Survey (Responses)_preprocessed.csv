@@ -1,0 +1,43 @@
+year,major,first_stats_class,interest_in_statistics,enjoyment_of_learning_stats,openness_to_advanced_stats_courses,frequency_use_stats_outside_class,stats_relevance_daily_life,stats_usefulness_future_career,stats_helps_understand_data_in_society,importance_stats_for_all_students,stats_anxiety_level,stats_difficulty_vs_other_courses,confidence_understanding_new_stats,comfort_interpreting_visualizations,comfort_with_math_notation,confidence_explaining_stats,frequency_question_data_collection,confidence_identifying_misleading_stats,usefulness_probability_thinking,confidence_evaluating_sample_size,comfort_distinguishing_correlation_causation,communicated_with_department,comfortable_approaching_department,department_reputation_among_peers,positive_impression_of_department,department_organized_responsive,department_cares_about_students,department_inclusive,know_where_to_seek_help,improvement_points_for_department
+4,Sociology,TRUE,3,4,3,3,4,5,4,4,3,2,4,4,5,3,5,4,4,5,3,1,5,5,5,5,5,5,5,
+2,Philosophy + Economics,TRUE,2,2,1,4,3,2,5,4,3,3,4,5,3,4,4,4,4,2,4,3,4,2,3,3,4,5,1,
+1,Psychology,TRUE,3,2,2,4,4,4,3,5,5,5,3,5,5,2,4,3,4,4,2,1,2,3,3,3,3,3,4,"empathy, student stress"
+1,Undecided,TRUE,2,1,1,2,2,2,3,3,2,3,3,4,3,2,2,4,3,4,4,1,3,3,3,4,4,4,3,
+3,Architecture,TRUE,3,3,1,3,4,4,5,5,3,2,4,3,1,2,2,3,4,2,5,1,4,3,3,3,3,3,5,
+4,Political Science,FALSE,5,5,5,5,4,4,4,5,2,3,4,5,5,5,5,4,5,5,4,3,5,4,5,5,4,3,5,
+1,Economics-Mathematics,TRUE,4,4,5,5,5,5,5,5,3,3,5,5,5,5,5,5,5,5,5,1,4,4,4,4,4,5,5,
+2,Cognitive Science,TRUE,3,2,1,3,4,3,3,3,5,4,3,3,3,3,4,3,4,3,5,1,1,3,3,4,3,5,1,
+4,Mathematical Engineering and Economics,TRUE,5,4,5,4,4,4,3,4,4,4,4,5,5,5,3,3,5,4,4,1,4,3,3,3,3,3,1,
+4,Anthropology,TRUE,1,1,1,1,1,3,2,1,5,5,1,1,1,1,1,1,1,1,1,1,1,3,3,2,3,3,3,math difficulty
+4,Business Administration,TRUE,2,3,2,4,4,,4,4,2,2,2,2,1,2,4,2,4,4,2,2,2,3,4,3,4,3,2,
+1,Psychology,FALSE,3,2,3,2,3,5,2,3,3,4,3,4,3,3,3,3,4,2,4,2,3,3,1,2,3,4,2,
+1,English,TRUE,2,3,3,3,2,2,2,3,3,2,4,4,2,3,4,3,3,4,4,2,2,2,2,2,2,2,1,
+1,Political Science,TRUE,2,1,3,2,1,4,1,3,4,2,3,1,1,2,3,3,1,3,3,1,1,2,2,1,2,4,3,
+2,Political Science,TRUE,1,3,1,2,3,3,4,4,1,2,4,4,4,4,4,4,4,4,4,1,4,2,3,3,3,3,3,
+3,Comparative Literature & Society + Psychology,TRUE,3,3,3,5,4,5,4,5,3,3,3,5,3,4,3,4,4,3,5,1,2,3,3,3,3,3,3,"concise slides, study guides"
+1,Psychology,TRUE,3,2,2,4,3,5,3,4,5,3,3,3,3,3,4,4,2,3,3,1,2,3,2,3,3,3,2,"thorough explanations, no trick questions"
+2,Cognitive Science,TRUE,4,3,4,4,5,4,4,5,4,3,3,4,4,4,4,4,4,5,5,1,3,3,3,5,4,5,2,
+1,Architecture,TRUE,3,3,2,4,3,4,3,4,4,4,3,3,3,3,4,3,4,2,4,1,2,3,2,3,4,4,4,
+4,Earth Science,TRUE,4,3,4,5,4,5,3,3,1,2,4,5,3,3,4,4,4,4,3,1,2,4,4,4,3,5,4,"resources, contact info, CourseWorks"
+2,English,TRUE,1,1,1,2,3,2,3,4,3,3,3,4,2,3,4,4,4,3,5,1,3,3,,3,3,4,3,
+1,Psychology,TRUE,4,4,3,4,4,4,4,3,2,2,5,5,5,4,4,3,3,4,4,1,4,4,4,4,4,4,4,
+2,Psychology,TRUE,1,1,1,1,3,4,2,4,4,4,2,2,1,2,4,2,1,1,4,1,2,1,1,2,2,5,1,
+1,English,TRUE,4,4,5,2,4,5,4,3,3,3,4,3,3,4,3,3,2,3,4,5,5,4,5,5,5,5,5,
+1,Undecided,TRUE,4,4,5,2,3,4,5,5,2,5,4,4,2,4,4,4,3,4,2,1,3,3,4,4,4,4,3,
+4,Classics,TRUE,5,3,2,2,2,1,5,5,3,3,4,5,5,4,5,5,2,2,2,1,1,3,4,3,3,3,3,
+1,Psychology,TRUE,4,1,1,3,4,5,1,5,5,5,1,2,1,1,4,3,4,1,2,1,1,3,1,2,2,3,1,
+1,Architecture ,TRUE,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,
+3,Psychology,TRUE,4,4,5,3,3,5,4,4,3,2,4,4,4,3,4,4,5,4,4,2,4,4,4,4,4,4,4,
+1,Psychology,TRUE,3,3,2,1,2,4,3,2,1,1,4,4,3,2,3,3,3,3,4,2,3,4,4,4,4,4,2,
+1,Psychology,TRUE,4,4,2,1,3,4,2,5,1,2,3,4,2,4,3,4,5,4,5,1,3,3,4,3,4,5,2,
+1,Psychology,TRUE,4,3,4,5,5,5,4,4,3,3,3,4,2,3,4,3,3,4,5,3,3,3,3,3,3,3,2,
+1,Biology,TRUE,4,4,4,3,3,4,4,4,4,4,4,4,4,4,2,2,3,3,4,4,3,3,4,3,3,4,3,"in-class tutoring, better OH"
+4,Business,TRUE,5,5,,3,4,5,5,5,3,4,2,3,1,3,4,3,5,4,4,5,5,5,5,5,5,5,4,
+2,Film + Business,TRUE,4,4,4,5,5,5,4,5,2,2,3,4,2,3,5,4,2,3,5,1,3,3,2,3,4,4,2,
+1,Undecided,TRUE,3,3,2,2,3,3,4,4,3,3,3,4,3,4,4,3,3,4,4,1,2,3,3,4,4,5,2,
+1,Political Science,TRUE,4,3,4,3,4,4,3,4,4,3,4,4,4,4,5,5,4,4,5,2,3,3,3,3,3,4,3,
+1,Psychology,TRUE,3,4,4,4,4,4,4,4,4,3,4,4,4,4,4,4,4,4,4,2,4,3,4,4,4,4,3,
+1,Economics ,TRUE,5,4,5,3,4,5,5,5,2,3,5,5,5,5,4,4,4,5,5,1,5,5,5,5,5,5,5,
+2,Physics,TRUE,4,4,3,4,5,5,4,5,2,2,4,5,5,4,4,4,5,3,4,1,3,4,4,4,4,3,3,
+2,Philosophy,TRUE,4,3,2,4,3,4,5,4,2,3,2,4,1,3,5,4,5,2,4,1,4,3,5,3,5,3,3,
+3,Film and Psych,TRUE,3,3,3,4,4,4,4,4,1,1,5,4,5,5,3,4,4,4,4,4,4,5,4,4,4,5,3,
