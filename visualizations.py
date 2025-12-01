@@ -42,6 +42,19 @@ def categorize_major(major):
 
 df['major_category'] = df['major'].apply(categorize_major)
 
+# Define test metrics (needed for plot 8)
+test_metrics = {
+    'Confidence Composite': 'confidence_composite',
+    'Anxiety Level': 'stats_anxiety_level',
+    'Enjoyment': 'enjoyment_of_learning_stats',
+    'Interest': 'interest_in_statistics',
+    'Career Usefulness': 'stats_usefulness_future_career',
+    'Openness to Advanced Courses': 'openness_to_advanced_stats_courses',
+    'Math Notation Comfort': 'comfort_with_math_notation',
+    'Understanding New Stats': 'confidence_understanding_new_stats',
+    'Interpreting Visualizations': 'comfort_interpreting_visualizations'
+}
+
 # Create composite scores
 confidence_cols = [
     'confidence_understanding_new_stats',
@@ -492,6 +505,245 @@ plt.tight_layout()
 plt.savefig('plot7_major_category_comparison.png', dpi=300, bbox_inches='tight')
 print("✓ Saved: plot7_major_category_comparison.png")
 plt.close()
+
+# ============================================================================
+# VISUALIZATION 8: T-Test Results - STEM vs Other Groups (SIGNIFICANT RESULTS)
+# ============================================================================
+
+# Read t-test results if available
+try:
+    ttest_df = pd.read_csv('ttest_results_stem_comparison.csv')
+    
+    # Filter for significant results only
+    sig_results = ttest_df[ttest_df['significant'] == True].copy()
+    
+    if len(sig_results) > 0:
+        print(f"\nGenerating visualization for {len(sig_results)} significant t-test results...")
+        
+        fig = plt.figure(figsize=(16, 12))
+        gs = fig.add_gridspec(3, 2, hspace=0.35, wspace=0.3)
+        fig.suptitle('T-Test Analysis: STEM vs Other Groups - Significant Differences', 
+                     fontsize=18, fontweight='bold')
+        
+        # Plot 1: Forest plot of effect sizes (significant results only)
+        ax1 = fig.add_subplot(gs[0, :])
+        
+        # Sort by effect size
+        sig_results_sorted = sig_results.sort_values('cohens_d', ascending=True)
+        
+        y_pos = np.arange(len(sig_results_sorted))
+        colors_forest = ['#2ecc71' if d > 0 else '#e74c3c' for d in sig_results_sorted['cohens_d']]
+        
+        ax1.barh(y_pos, sig_results_sorted['cohens_d'], color=colors_forest, 
+                edgecolor='black', linewidth=1.5, alpha=0.7)
+        ax1.axvline(x=0, color='black', linestyle='-', linewidth=2)
+        ax1.axvline(x=0.2, color='gray', linestyle='--', alpha=0.5, label='Small effect')
+        ax1.axvline(x=0.5, color='gray', linestyle='--', alpha=0.5, label='Medium effect')
+        ax1.axvline(x=0.8, color='gray', linestyle='--', alpha=0.5, label='Large effect')
+        ax1.axvline(x=-0.2, color='gray', linestyle='--', alpha=0.5)
+        ax1.axvline(x=-0.5, color='gray', linestyle='--', alpha=0.5)
+        ax1.axvline(x=-0.8, color='gray', linestyle='--', alpha=0.5)
+        
+        labels = [f"{row['comparison']}\n{row['metric']}\n(p={row['p_value']:.3f})" 
+                 for _, row in sig_results_sorted.iterrows()]
+        ax1.set_yticks(y_pos)
+        ax1.set_yticklabels(labels, fontsize=9)
+        ax1.set_xlabel("Cohen's d (Effect Size)", fontweight='bold', fontsize=12)
+        ax1.set_title("Effect Sizes of Significant Differences (STEM advantage →)", 
+                     fontsize=14, fontweight='bold')
+        ax1.legend(loc='lower right')
+        ax1.grid(True, alpha=0.3, axis='x')
+        
+        # Add effect size values
+        for i, (idx, row) in enumerate(sig_results_sorted.iterrows()):
+            ax1.text(row['cohens_d'], i, f"  d={row['cohens_d']:.2f}", 
+                    va='center', fontweight='bold', fontsize=9)
+        
+        # Plot 2: Comparison bars for each significant metric
+        significant_metrics = sig_results['metric'].unique()
+        
+        if len(significant_metrics) >= 1:
+            # Get the most significant result
+            most_sig = sig_results.loc[sig_results['p_value'].idxmin()]
+            
+            ax2 = fig.add_subplot(gs[1, 0])
+            
+            # Create grouped bar chart for the most significant metric
+            metric_col = test_metrics.get(most_sig['metric'], most_sig['metric'])
+            
+            stem_val = df[df['major_category'] == 'STEM'][metric_col].dropna()
+            psych_val = df[df['major_category'] == 'Psychology'][metric_col].dropna()
+            others_val = df[df['major_category'] == 'Others'][metric_col].dropna()
+            
+            categories = ['STEM', 'Psychology', 'Others']
+            means = [stem_val.mean(), psych_val.mean(), others_val.mean()]
+            stds = [stem_val.std(), psych_val.std(), others_val.std()]
+            
+            x_pos = np.arange(len(categories))
+            bars = ax2.bar(x_pos, means, yerr=stds, capsize=5, 
+                          color=['#ff9999', '#66b3ff', '#99ff99'],
+                          edgecolor='black', linewidth=2, alpha=0.8)
+            
+            ax2.set_ylabel('Score', fontweight='bold', fontsize=12)
+            ax2.set_title(f'Most Significant: {most_sig["metric"]}\n(p = {most_sig["p_value"]:.4f})', 
+                         fontsize=12, fontweight='bold')
+            ax2.set_xticks(x_pos)
+            ax2.set_xticklabels(categories, fontsize=11)
+            ax2.set_ylim(0, 5.5)
+            
+            # Add significance stars
+            if 'STEM vs Psychology' in most_sig['comparison'] or 'STEM vs Non-STEM' in most_sig['comparison']:
+                y_max = max(means) + max(stds) + 0.3
+                ax2.plot([0, 1], [y_max, y_max], 'k-', linewidth=2)
+                p_val = most_sig['p_value']
+                stars = '***' if p_val < 0.001 else '**' if p_val < 0.01 else '*'
+                ax2.text(0.5, y_max, stars, ha='center', fontsize=16, fontweight='bold')
+            
+            # Add value labels on bars
+            for i, (bar, m, s) in enumerate(zip(bars, means, stds)):
+                ax2.text(bar.get_x() + bar.get_width()/2, m + s + 0.1, 
+                        f'{m:.2f}', ha='center', fontsize=10, fontweight='bold')
+        
+        # Plot 3: P-value visualization
+        ax3 = fig.add_subplot(gs[1, 1])
+        
+        # Create categories for better visualization
+        sig_results_plot = sig_results.copy()
+        sig_results_plot['metric_short'] = sig_results_plot['metric'].apply(
+            lambda x: x[:20] + '...' if len(x) > 20 else x
+        )
+        sig_results_plot['comparison_short'] = sig_results_plot['comparison'].apply(
+            lambda x: x.replace('STEM vs ', '')
+        )
+        sig_results_plot['label'] = sig_results_plot['metric_short'] + '\n(' + sig_results_plot['comparison_short'] + ')'
+        
+        # Sort by p-value
+        sig_results_plot = sig_results_plot.sort_values('p_value')
+        
+        y_pos = np.arange(len(sig_results_plot))
+        colors_p = ['#2ecc71' if p < 0.01 else '#f39c12' if p < 0.05 else '#e74c3c' 
+                   for p in sig_results_plot['p_value']]
+        
+        ax3.barh(y_pos, -np.log10(sig_results_plot['p_value']), color=colors_p, 
+                edgecolor='black', linewidth=1.5, alpha=0.7)
+        ax3.axvline(x=-np.log10(0.05), color='red', linestyle='--', linewidth=2, 
+                   label='p = 0.05 threshold')
+        ax3.axvline(x=-np.log10(0.01), color='darkred', linestyle='--', linewidth=2, 
+                   label='p = 0.01 threshold')
+        
+        ax3.set_yticks(y_pos)
+        ax3.set_yticklabels(sig_results_plot['label'], fontsize=8)
+        ax3.set_xlabel('-log₁₀(p-value)', fontweight='bold', fontsize=12)
+        ax3.set_title('Statistical Significance (Higher = More Significant)', 
+                     fontsize=12, fontweight='bold')
+        ax3.legend(fontsize=9)
+        ax3.grid(True, alpha=0.3, axis='x')
+        
+        # Add p-value labels
+        for i, (idx, row) in enumerate(sig_results_plot.iterrows()):
+            ax3.text(-np.log10(row['p_value']), i, f"  p={row['p_value']:.3f}", 
+                    va='center', fontsize=8, fontweight='bold')
+        
+        # Plot 4: Distribution comparison for top result
+        if len(significant_metrics) >= 1:
+            ax4 = fig.add_subplot(gs[2, 0])
+            
+            metric_col = test_metrics.get(most_sig['metric'], most_sig['metric'])
+            
+            stem_vals = df[df['major_category'] == 'STEM'][metric_col].dropna()
+            
+            # Determine comparison group based on most significant result
+            if 'Psychology' in most_sig['comparison']:
+                other_vals = df[df['major_category'] == 'Psychology'][metric_col].dropna()
+                other_label = 'Psychology'
+            elif 'Others' in most_sig['comparison']:
+                other_vals = df[df['major_category'] == 'Others'][metric_col].dropna()
+                other_label = 'Others'
+            else:
+                other_vals = df[df['major_category'] != 'STEM'][metric_col].dropna()
+                other_label = 'Non-STEM'
+            
+            # Box plots
+            bp = ax4.boxplot([stem_vals, other_vals], 
+                            labels=['STEM', other_label],
+                            patch_artist=True, widths=0.6)
+            
+            bp['boxes'][0].set_facecolor('#ff9999')
+            bp['boxes'][1].set_facecolor('#66b3ff')
+            
+            for element in ['boxes', 'whiskers', 'fliers', 'means', 'medians', 'caps']:
+                plt.setp(bp[element], linewidth=2)
+            
+            ax4.set_ylabel('Score', fontweight='bold', fontsize=12)
+            ax4.set_title(f'Distribution Comparison: {most_sig["metric"]}', 
+                         fontsize=12, fontweight='bold')
+            ax4.grid(True, alpha=0.3, axis='y')
+            
+            # Add statistical info
+            info_text = f"STEM: μ={stem_vals.mean():.2f}, σ={stem_vals.std():.2f}\n"
+            info_text += f"{other_label}: μ={other_vals.mean():.2f}, σ={other_vals.std():.2f}\n"
+            info_text += f"Difference: {most_sig['difference']:.2f}\n"
+            info_text += f"Cohen's d: {most_sig['cohens_d']:.2f}\n"
+            info_text += f"p = {most_sig['p_value']:.4f}"
+            
+            ax4.text(0.98, 0.98, info_text, transform=ax4.transAxes, 
+                    fontsize=10, verticalalignment='top', horizontalalignment='right',
+                    bbox=dict(boxstyle='round', facecolor='yellow', alpha=0.7, 
+                             edgecolor='black', linewidth=2))
+        
+        # Plot 5: Summary table
+        ax5 = fig.add_subplot(gs[2, 1])
+        ax5.axis('off')
+        
+        # Create summary table
+        table_data = []
+        table_data.append(['Metric', 'Comparison', 'STEM\nMean', 'Other\nMean', 
+                          'Diff', "Cohen's\nd", 'p-value'])
+        
+        for _, row in sig_results.iterrows():
+            comp_short = row['comparison'].replace('STEM vs ', '')
+            metric_short = row['metric'][:15] + '...' if len(row['metric']) > 15 else row['metric']
+            table_data.append([
+                metric_short,
+                comp_short,
+                f"{row['stem_mean']:.2f}",
+                f"{row['other_mean']:.2f}",
+                f"{row['difference']:+.2f}",
+                f"{row['cohens_d']:.2f}",
+                f"{row['p_value']:.3f}"
+            ])
+        
+        table = ax5.table(cellText=table_data, cellLoc='center', loc='center',
+                         colWidths=[0.20, 0.15, 0.10, 0.10, 0.10, 0.12, 0.10])
+        table.auto_set_font_size(False)
+        table.set_fontsize(8)
+        table.scale(1, 2)
+        
+        # Style header row
+        for i in range(7):
+            cell = table[(0, i)]
+            cell.set_facecolor('#4472C4')
+            cell.set_text_props(weight='bold', color='white')
+        
+        # Color rows by significance
+        for i in range(1, len(table_data)):
+            p_val = float(table_data[i][6])
+            color = '#d4edda' if p_val < 0.01 else '#fff3cd'
+            for j in range(7):
+                table[(i, j)].set_facecolor(color)
+        
+        ax5.set_title('Summary of Significant Differences', fontsize=12, fontweight='bold', pad=20)
+        
+        plt.savefig('plot8_ttest_significant_results.png', dpi=300, bbox_inches='tight')
+        print("✓ Saved: plot8_ttest_significant_results.png")
+        plt.close()
+    else:
+        print("No significant t-test results to visualize.")
+        
+except FileNotFoundError:
+    print("T-test results file not found. Run analysis.py first.")
+except Exception as e:
+    print(f"Error creating t-test visualization: {e}")
 
 print("\n" + "="*80)
 print("ALL VISUALIZATIONS COMPLETED SUCCESSFULLY!")

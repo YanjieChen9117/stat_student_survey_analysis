@@ -12,11 +12,20 @@ This repository contains a comprehensive statistical analysis of student feedbac
 - **p = 0.0147** (statistically significant)
 - **Interpretation:** Each 1-point increase in anxiety leads to a 0.26-point decrease in confidence
 
-### 🎓 STEM Students Show Significant Confidence Advantage
-- STEM students: 3.86 ± 0.73
-- Psychology students: 3.40 ± 0.83
-- Other majors: 3.14 ± 0.80
-- **STEM vs Others:** p = 0.018 (significant)
+### 🎓 NEW: T-Test Analysis - 6 Significant Differences Found! ⭐
+Comprehensive comparison of STEM vs other major categories revealed:
+
+**Top 3 Significant Results (Large Effect Sizes):**
+1. **Understanding New Stats Concepts:** STEM 3.88 vs Others 3.00 (p=0.008, d=1.08)
+2. **Math Notation Comfort:** STEM 3.69 vs Others 2.38 (p=0.015, d=0.97)
+3. **Confidence Composite:** STEM 3.86 vs Others 3.14 (p=0.018, d=0.94)
+
+**All Significant Findings:**
+- STEM vs Others: Confidence, Math Notation, Understanding (all p < 0.02)
+- STEM vs Non-STEM Combined: Confidence, Math Notation, Understanding (all p < 0.05)
+- Effect sizes range from **medium to very large** (d = 0.67 to 1.08)
+
+**Key Insight:** STEM students show substantial advantages in mathematical skills and conceptual understanding, but **no difference in anxiety, enjoyment, or interest** - suggesting the gap is about **competence, not motivation**.
 
 ### 📊 The Enjoyment-Importance Paradox
 - Students rate importance: **4.02/5**
@@ -60,14 +69,15 @@ This repository contains a comprehensive statistical analysis of student feedbac
 │       - Regression analysis details
 │       - Practical recommendations
 │
-└── Visualizations (7 plots)
+└── Visualizations (8 plots)
     ├── plot1_demographics.png - Student demographics with major categories
     ├── plot2_attitudes.png - Attitudes towards statistics
     ├── plot3_anxiety_difficulty.png - Anxiety and difficulty perceptions
     ├── plot4_confidence.png - Composite confidence score analysis
     ├── plot5_regression_analysis.png - Anxiety ~ Confidence regression (KEY)
     ├── plot6_correlation_heatmap.png - Correlation matrix
-    └── plot7_major_category_comparison.png - STEM vs Psychology vs Others
+    ├── plot7_major_category_comparison.png - STEM vs Psychology vs Others
+    └── plot8_ttest_significant_results.png - T-test analysis (NEW!) ⭐
 ```
 
 ## Sample Characteristics
@@ -246,6 +256,17 @@ Matrix showing correlations between all key variables.
 ### Plot 7: Major Category Comparison
 ![Major Categories](plot7_major_category_comparison.png)
 Box plots comparing STEM, Psychology, and Others across anxiety, confidence, enjoyment, and interest.
+
+### Plot 8: T-Test Significant Results (NEW!) ⭐
+![T-Test Results](plot8_ttest_significant_results.png)
+**Comprehensive 5-panel visualization** showing:
+- **Effect Size Forest Plot**: Cohen's d for all 6 significant differences
+- **Most Significant Metric Bar Chart**: STEM vs comparison groups with significance stars
+- **P-Value Visualization**: -log₁₀(p) showing strength of significance
+- **Distribution Box Plots**: Full distributions for top finding
+- **Summary Table**: Complete statistical results table
+
+**Highlights 6 significant findings**, including 3 with large effect sizes (d > 0.8).
 
 ## Limitations
 

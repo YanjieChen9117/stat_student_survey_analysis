@@ -3,7 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 from scipy import stats
-from scipy.stats import pearsonr, linregress
+from scipy.stats import pearsonr, linregress, ttest_ind, shapiro
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import r2_score
 import warnings
@@ -231,7 +231,6 @@ print(f"  Std dev of residuals: {np.std(residuals):.3f}")
 print(f"  RMSE: {np.sqrt(np.mean(residuals**2)):.3f}")
 
 # Test for normality of residuals
-from scipy.stats import shapiro
 stat, p_shapiro = shapiro(residuals)
 print(f"\nShapiro-Wilk test for normality of residuals:")
 print(f"  Statistic: {stat:.3f}, P-value: {p_shapiro:.3f}")
@@ -261,10 +260,190 @@ corr_interest_career, p_val = pearsonr(
 print(f"Interest vs Career Usefulness: r = {corr_interest_career:.3f}, p = {p_val:.4f}")
 
 # ============================================================================
-# 8. ANALYSIS BY YEAR
+# 8. DETAILED T-TEST ANALYSIS: STEM vs NON-STEM GROUPS
 # ============================================================================
 print("\n" + "="*80)
-print("8. ANALYSIS BY YEAR")
+print("8. DETAILED T-TEST ANALYSIS: STEM vs OTHER GROUPS")
+print("="*80)
+
+# Prepare data for STEM and comparison groups
+stem_data = df[df['major_category'] == 'STEM']
+psych_data = df[df['major_category'] == 'Psychology']
+others_data = df[df['major_category'] == 'Others']
+non_stem_data = df[df['major_category'] != 'STEM']  # Combined Psychology + Others
+
+print(f"\nSample sizes:")
+print(f"  STEM: n={len(stem_data)}")
+print(f"  Psychology: n={len(psych_data)}")
+print(f"  Others: n={len(others_data)}")
+print(f"  Non-STEM (Psychology + Others): n={len(non_stem_data)}")
+
+# Define all metrics to test
+test_metrics = {
+    'Confidence Composite': 'confidence_composite',
+    'Anxiety Level': 'stats_anxiety_level',
+    'Enjoyment': 'enjoyment_of_learning_stats',
+    'Interest': 'interest_in_statistics',
+    'Career Usefulness': 'stats_usefulness_future_career',
+    'Openness to Advanced Courses': 'openness_to_advanced_stats_courses',
+    'Math Notation Comfort': 'comfort_with_math_notation',
+    'Understanding New Stats': 'confidence_understanding_new_stats',
+    'Interpreting Visualizations': 'comfort_interpreting_visualizations'
+}
+
+# Store results for visualization
+ttest_results = []
+
+print("\n" + "="*80)
+print("STEM vs Psychology - T-Tests")
+print("="*80)
+
+for metric_name, metric_col in test_metrics.items():
+    stem_values = stem_data[metric_col].dropna()
+    psych_values = psych_data[metric_col].dropna()
+    
+    if len(stem_values) > 0 and len(psych_values) > 0:
+        t_stat, p_val = ttest_ind(stem_values, psych_values)
+        stem_mean = stem_values.mean()
+        psych_mean = psych_values.mean()
+        diff = stem_mean - psych_mean
+        
+        # Cohen's d effect size
+        pooled_std = np.sqrt(((len(stem_values)-1)*stem_values.std()**2 + 
+                              (len(psych_values)-1)*psych_values.std()**2) / 
+                             (len(stem_values) + len(psych_values) - 2))
+        cohens_d = diff / pooled_std if pooled_std > 0 else 0
+        
+        result = {
+            'comparison': 'STEM vs Psychology',
+            'metric': metric_name,
+            'stem_mean': stem_mean,
+            'other_mean': psych_mean,
+            'difference': diff,
+            't_stat': t_stat,
+            'p_value': p_val,
+            'cohens_d': cohens_d,
+            'significant': p_val < 0.05
+        }
+        ttest_results.append(result)
+        
+        sig_marker = '***' if p_val < 0.001 else '**' if p_val < 0.01 else '*' if p_val < 0.05 else 'ns'
+        print(f"\n{metric_name}:")
+        print(f"  STEM: {stem_mean:.2f} ± {stem_values.std():.2f}")
+        print(f"  Psychology: {psych_mean:.2f} ± {psych_values.std():.2f}")
+        print(f"  Difference: {diff:+.2f}")
+        print(f"  t = {t_stat:.3f}, p = {p_val:.4f} {sig_marker}")
+        print(f"  Cohen's d = {cohens_d:.3f} ({'small' if abs(cohens_d) < 0.5 else 'medium' if abs(cohens_d) < 0.8 else 'large'} effect)")
+
+print("\n" + "="*80)
+print("STEM vs Others - T-Tests")
+print("="*80)
+
+for metric_name, metric_col in test_metrics.items():
+    stem_values = stem_data[metric_col].dropna()
+    others_values = others_data[metric_col].dropna()
+    
+    if len(stem_values) > 0 and len(others_values) > 0:
+        t_stat, p_val = ttest_ind(stem_values, others_values)
+        stem_mean = stem_values.mean()
+        others_mean = others_values.mean()
+        diff = stem_mean - others_mean
+        
+        # Cohen's d effect size
+        pooled_std = np.sqrt(((len(stem_values)-1)*stem_values.std()**2 + 
+                              (len(others_values)-1)*others_values.std()**2) / 
+                             (len(stem_values) + len(others_values) - 2))
+        cohens_d = diff / pooled_std if pooled_std > 0 else 0
+        
+        result = {
+            'comparison': 'STEM vs Others',
+            'metric': metric_name,
+            'stem_mean': stem_mean,
+            'other_mean': others_mean,
+            'difference': diff,
+            't_stat': t_stat,
+            'p_value': p_val,
+            'cohens_d': cohens_d,
+            'significant': p_val < 0.05
+        }
+        ttest_results.append(result)
+        
+        sig_marker = '***' if p_val < 0.001 else '**' if p_val < 0.01 else '*' if p_val < 0.05 else 'ns'
+        print(f"\n{metric_name}:")
+        print(f"  STEM: {stem_mean:.2f} ± {stem_values.std():.2f}")
+        print(f"  Others: {others_mean:.2f} ± {others_values.std():.2f}")
+        print(f"  Difference: {diff:+.2f}")
+        print(f"  t = {t_stat:.3f}, p = {p_val:.4f} {sig_marker}")
+        print(f"  Cohen's d = {cohens_d:.3f} ({'small' if abs(cohens_d) < 0.5 else 'medium' if abs(cohens_d) < 0.8 else 'large'} effect)")
+
+print("\n" + "="*80)
+print("STEM vs Non-STEM (Combined) - T-Tests")
+print("="*80)
+
+for metric_name, metric_col in test_metrics.items():
+    stem_values = stem_data[metric_col].dropna()
+    non_stem_values = non_stem_data[metric_col].dropna()
+    
+    if len(stem_values) > 0 and len(non_stem_values) > 0:
+        t_stat, p_val = ttest_ind(stem_values, non_stem_values)
+        stem_mean = stem_values.mean()
+        non_stem_mean = non_stem_values.mean()
+        diff = stem_mean - non_stem_mean
+        
+        # Cohen's d effect size
+        pooled_std = np.sqrt(((len(stem_values)-1)*stem_values.std()**2 + 
+                              (len(non_stem_values)-1)*non_stem_values.std()**2) / 
+                             (len(stem_values) + len(non_stem_values) - 2))
+        cohens_d = diff / pooled_std if pooled_std > 0 else 0
+        
+        result = {
+            'comparison': 'STEM vs Non-STEM',
+            'metric': metric_name,
+            'stem_mean': stem_mean,
+            'other_mean': non_stem_mean,
+            'difference': diff,
+            't_stat': t_stat,
+            'p_value': p_val,
+            'cohens_d': cohens_d,
+            'significant': p_val < 0.05
+        }
+        ttest_results.append(result)
+        
+        sig_marker = '***' if p_val < 0.001 else '**' if p_val < 0.01 else '*' if p_val < 0.05 else 'ns'
+        print(f"\n{metric_name}:")
+        print(f"  STEM: {stem_mean:.2f} ± {stem_values.std():.2f}")
+        print(f"  Non-STEM: {non_stem_mean:.2f} ± {non_stem_values.std():.2f}")
+        print(f"  Difference: {diff:+.2f}")
+        print(f"  t = {t_stat:.3f}, p = {p_val:.4f} {sig_marker}")
+        print(f"  Cohen's d = {cohens_d:.3f} ({'small' if abs(cohens_d) < 0.5 else 'medium' if abs(cohens_d) < 0.8 else 'large'} effect)")
+
+# Summary of significant results
+print("\n" + "="*80)
+print("SUMMARY: SIGNIFICANT RESULTS (p < 0.05)")
+print("="*80)
+
+significant_results = [r for r in ttest_results if r['significant']]
+if len(significant_results) > 0:
+    print(f"\nFound {len(significant_results)} significant differences:\n")
+    for i, result in enumerate(significant_results, 1):
+        print(f"{i}. {result['comparison']} - {result['metric']}")
+        print(f"   STEM: {result['stem_mean']:.2f} vs Other: {result['other_mean']:.2f}")
+        print(f"   Difference: {result['difference']:+.2f}")
+        print(f"   p = {result['p_value']:.4f}, Cohen's d = {result['cohens_d']:.3f}")
+        print()
+else:
+    print("\nNo significant differences found at p < 0.05 level.")
+
+# Save results to CSV for visualization
+results_df = pd.DataFrame(ttest_results)
+results_df.to_csv('ttest_results_stem_comparison.csv', index=False)
+print("T-test results saved to: ttest_results_stem_comparison.csv")
+
+# ============================================================================
+# 9. ANALYSIS BY YEAR
+# ============================================================================
+print("\n" + "="*80)
+print("9. ANALYSIS BY YEAR")
 print("="*80)
 
 print("\nAnxiety by year:")
@@ -283,10 +462,10 @@ f_stat, p_val = stats.f_oneway(*year_groups)
 print(f"\nANOVA - Anxiety across years: F = {f_stat:.3f}, p = {p_val:.4f}")
 
 # ============================================================================
-# 9. ANALYSIS BY MAJOR CATEGORY (STEM, Psychology, Others)
+# 10. ANALYSIS BY MAJOR CATEGORY (STEM, Psychology, Others)
 # ============================================================================
 print("\n" + "="*80)
-print("9. ANALYSIS BY MAJOR CATEGORY")
+print("10. ANALYSIS BY MAJOR CATEGORY")
 print("="*80)
 
 for category in ['STEM', 'Psychology', 'Others']:
@@ -316,8 +495,6 @@ f_stat, p_val = stats.f_oneway(*enjoyment_by_major)
 print(f"Enjoyment across major categories: F = {f_stat:.3f}, p = {p_val:.4f}")
 
 # Pairwise comparisons if ANOVA is significant
-from scipy.stats import ttest_ind
-
 print("\n*** Pairwise Comparisons (t-tests) ***")
 categories = ['STEM', 'Psychology', 'Others']
 for i in range(len(categories)):
@@ -339,10 +516,10 @@ for i in range(len(categories)):
         print(f"  t = {t_stat:.3f}, p = {p_val:.4f} {'*' if p_val < 0.05 else 'ns'}")
 
 # ============================================================================
-# 10. FIRST-TIME vs REPEAT STUDENTS
+# 11. FIRST-TIME vs REPEAT STUDENTS
 # ============================================================================
 print("\n" + "="*80)
-print("10. FIRST-TIME vs REPEAT STUDENTS")
+print("11. FIRST-TIME vs REPEAT STUDENTS")
 print("="*80)
 
 first_timers = df[df['first_stats_class'] == True]
